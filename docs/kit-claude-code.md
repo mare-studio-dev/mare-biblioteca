@@ -49,3 +49,14 @@ node scripts/aplicar-kit.ts ../cliente-x "Nome do Cliente" "landing page"
 - Não instala plugins nem o Claude Code.
 - Não define quem faz cada tarefa (Arthur e Renan combinam).
 - Não vale para o Codex do Renan: lá os equivalentes são `AGENTS.md` e as skills do contexto-do-negocio.md.
+
+## Fluxo de branches (main e dev)
+
+Regra de 15/12/2026 para todos os repositórios da org: cada um tem `main` e `dev`.
+
+1. Crie a branch da tarefa a partir da `dev`.
+2. Abra o PR para a `dev`. O outro dev revisa.
+3. Faça o merge com **merge commit**. Nunca squash.
+4. Quando a `dev` estiver estável e correta, abra o PR `dev` -> `main`. Só o Arthur aprova esse passo, também por merge commit.
+
+Repositório novo gerado do modelo: crie a `dev` a partir da `main` antes da primeira tarefa. Com `worktree.baseRef: head`, rode `claude --worktree` já na branch da tarefa (que saiu da `dev`).

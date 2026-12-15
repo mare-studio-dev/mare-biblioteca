@@ -19,7 +19,10 @@ Projeto de cliente do Maré Studio ({{TIPO}}). Este arquivo só guarda o que o c
 - Texto que o cliente ou o público lê (copy do site, mensagens, propostas): português do Brasil correto e completo. NUNCA caveman.
 - Comece tarefa de código pelo `superpowers` (brainstorming, plano, execução, verificação). UI nova passa pelo `frontend-design`.
 - Tarefa grande: planeje antes, quebre em passos pequenos, rode a verificação antes de dizer que terminou.
-- Branch por tarefa. Nada de push direto na `main`. PR revisado pelo outro dev.
+- Fluxo de branches: o repositório tem `main` e `dev`. Nada de push direto na `main` nem na `dev`.
+  - Toda tarefa nasce de uma branch criada a partir da `dev` (`git switch dev && git pull && git switch -c feat/nome`).
+  - O PR da tarefa vai para a `dev`, revisado pelo outro dev. Merge sempre por MERGE COMMIT, nunca squash.
+  - `dev` -> `main` só quando a `dev` estiver estável e correta, e só com OK do Arthur (também por merge commit). `main` = produção.
 - Commit: o hook `.claude/hooks/pre-commit.mjs` roda lint, typecheck e testes. Se bloquear, corrija a causa. Não contorne o hook.
 
 ## Economia de contexto

@@ -18,6 +18,7 @@ try {
 }
 console.log('Copiados:\n  ' + (r.copiados.join('\n  ') || '(nada)'))
 if (r.ignorados.length) console.log('Já existiam, mantidos:\n  ' + r.ignorados.join('\n  '))
+console.log('\nLembrete do fluxo: o repositório precisa das branches `main` e `dev`. Tarefas saem da `dev`, PR para a `dev`, merge commit (nunca squash). `dev` -> `main` só com OK do Arthur.')
 if (r.ignorados.includes('.claude/settings.json')) {
   console.log('\nATENÇÃO: o projeto já tinha .claude/settings.json. O hook de commit e o advisor NÃO foram ligados.')
   console.log('Junte à mão o conteúdo de kit-cliente/.claude/settings.json no arquivo do projeto.')
