@@ -26,14 +26,26 @@ function listar(dir: string): string[] {
   })
 }
 
+/** Gerenciador pelo lockfile do projeto (padrão: pnpm). */
+function gerenciador(destino: string): string {
+  if (existsSync(join(destino, 'package-lock.json'))) return 'npm run'
+  if (existsSync(join(destino, 'yarn.lock'))) return 'yarn'
+  return 'pnpm'
+}
+
 export function aplicarKit(destino: string, o: OpcoesKit): { copiados: string[]; ignorados: string[] } {
+  // Não cria pasta: caminho errado vira erro, não um projeto fantasma.
+  if (!existsSync(destino) || !statSync(destino).isDirectory()) {
+    throw new Error(`Pasta do projeto não encontrada: ${destino}`)
+  }
   const copiados: string[] = []
   const ignorados: string[] = []
+  const pm = gerenciador(destino)
   const valores: Record<string, string> = {
     CLIENTE: o.cliente,
     TIPO: o.tipo,
-    CMD_DEV: o.cmdDev ?? 'pnpm dev',
-    CMD_BUILD: o.cmdBuild ?? 'pnpm build',
+    CMD_DEV: o.cmdDev ?? `${pm} dev`,
+    CMD_BUILD: o.cmdBuild ?? `${pm} build`,
   }
 
   for (const origem of listar(pastaKit)) {
@@ -56,7 +68,12 @@ export function aplicarKit(destino: string, o: OpcoesKit): { copiados: string[];
   const parte = readFileSync(join(pastaKit, 'gitignore.parte'), 'utf8')
   const gi = join(destino, '.gitignore')
   const atual = existsSync(gi) ? readFileSync(gi, 'utf8') : ''
-  const faltam = parte.split('\n').filter((l) => l && !l.startsWith('#') && !atual.split('\n').includes(l))
+  // split com \r?\n: no Windows (autocrlf) os arquivos podem vir com CRLF
+  const linhasAtuais = new Set(atual.split(/\r?\n/).map((l) => l.trim()))
+  const faltam = parte
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#') && !linhasAtuais.has(l))
   if (faltam.length) {
     appendFileSync(gi, `${atual && !atual.endsWith('\n') ? '\n' : ''}\n# Kit Claude Code\n${faltam.join('\n')}\n`)
     copiados.push('.gitignore (acrescentado)')

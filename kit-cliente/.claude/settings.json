@@ -1,17 +1,31 @@
 {
   "model": "sonnet",
   "advisorModel": "opus",
+  "worktree": {
+    "baseRef": "head"
+  },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(git commit *)",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit.mjs\"",
+            "if": "Bash(git *)",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit.mjs"],
             "timeout": 300,
-            "onFailure": "block"
+            "onFailure": "block",
+            "statusMessage": "Rodando lint, typecheck e testes antes do commit"
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(git *)",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-commit.mjs"],
+            "timeout": 300,
+            "onFailure": "block",
+            "statusMessage": "Rodando lint, typecheck e testes antes do commit"
           }
         ]
       }

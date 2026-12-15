@@ -5,9 +5,17 @@ import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 
-const entrada = JSON.parse(readFileSync(0, 'utf8') || '{}')
-const comando = entrada.tool_input?.command ?? ''
-if (!/\bgit\s+commit\b/.test(comando)) process.exit(0)
+let entrada = {}
+try {
+  entrada = JSON.parse(readFileSync(0, 'utf8').trim() || '{}')
+} catch {
+  process.exit(0) // entrada estranha: não trava o Claude por causa do hook
+}
+const comando = String(entrada.tool_input?.command ?? '')
+// `git commit`, inclusive com opções antes do subcomando (git -C pasta commit, git -c x=y commit,
+// git --no-pager commit). Não pega `git commit-tree`.
+const ehCommit = /\bgit(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+commit(?![\w-])/
+if (!ehCommit.test(comando)) process.exit(0)
 
 // cwd do hook = pasta onde o Claude está (muda em worktree); fallback para a raiz do projeto
 const raiz = entrada.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()
@@ -26,7 +34,8 @@ if (existsSync(pkgPath)) {
   const scripts = JSON.parse(readFileSync(pkgPath, 'utf8')).scripts ?? {}
   const gerenciador = existsSync(join(raiz, 'pnpm-lock.yaml')) ? 'pnpm' : 'npm'
   for (const nome of ['lint', 'typecheck', 'test']) {
-    if (scripts[nome]) rodar(`frontend ${nome}`, gerenciador, ['run', nome])
+    // ignora o placeholder do `npm init` ("Error: no test specified")
+    if (scripts[nome] && !/no test specified/.test(scripts[nome])) rodar(`frontend ${nome}`, gerenciador, ['run', nome])
   }
 }
 
