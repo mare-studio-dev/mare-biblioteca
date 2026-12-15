@@ -1,0 +1,3 @@
+# Kit Claude Code (copiado de mare-biblioteca/kit-cliente)
+.claude/worktrees/
+.claude/settings.local.json
